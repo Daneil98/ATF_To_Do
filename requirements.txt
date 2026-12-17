@@ -1,0 +1,23 @@
+# Web framework
+# Django 6.1 needs Python >=3.12
+django==6.1.4
+python-decouple==3.8
+gunicorn==27.0.1
+whitenoise==6.12.0
+
+# Django extensions
+django-allauth[mfa]==65.22.1
+django-axes==9.0.0
+django-csp==4.0
+django-environ==0.13.0
+django-otp==1.8.1
+djangorestframework==3.18.3
+
+# Auth / security
+argon2-cffi==25.1.0
+
+# Database
+dj-database-url==3.1.2
+
+# HTMX server integration
+django-htmx==1.29.0
