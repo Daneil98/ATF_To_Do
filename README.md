@@ -2,8 +2,8 @@
 
 A to-do list web app with user accounts, built with Django and HTMX. Users sign up, create named lists, add items, and tick them off. Every list and item is stored on the server and belongs to one user, so it's the same on any browser or device, and no one else can see it.
 
-- **Live app:** TODO: add the public HTTPS URL
-- **Test account:** TODO: add a username and password with at least one list holding both done and open items
+- **Live app:** TODO: https://atftodo-production.up.railway.app/
+- **Test account:** TODO: username: daniel  |  password: demo123@ 
 
 ## Features
 
