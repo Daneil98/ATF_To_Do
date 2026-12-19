@@ -1,11 +1,31 @@
-<li class="item{% if item.is_completed %} done{% endif %}" id="item-{{ item.id }}">
+{% now "Y" as this_year %}
+<li class="item{% if item.is_completed %} done{% endif %}{% if item.is_overdue %} overdue{% endif %}" id="item-{{ item.id }}">
   <input type="checkbox" class="check" {% if item.is_completed %}checked{% endif %}
          aria-label="Mark “{{ item.name }}” as {% if item.is_completed %}not done{% else %}done{% endif %}"
          hx-post="{% url 'toggle_item' item.list_id item.id %}" hx-trigger="change"
          hx-target="#items" hx-swap="outerHTML">
-  <button type="button" class="txt" title="Click to edit"
-          hx-get="{% url 'edit_item' item.list_id item.id %}"
-          hx-target="closest li" hx-swap="outerHTML">{{ item.name }}</button>
+
+  <div class="item-body">
+    <button type="button" class="txt" title="Click to edit"
+            hx-get="{% url 'edit_item' item.list_id item.id %}"
+            hx-target="closest li" hx-swap="outerHTML">{{ item.name }}</button>
+
+    {% if item.due_date or item.description %}
+      <div class="item-meta">
+        {% if item.due_date %}
+          <time class="due{% if item.is_overdue %} due-overdue{% elif item.is_due_today %} due-today{% endif %}"
+                datetime="{{ item.due_date|date:'Y-m-d' }}">
+            {% if item.is_overdue %}Overdue · {% elif item.is_due_today %}Due today · {% else %}Due {% endif %}
+            {% if item.due_date|date:"Y" == this_year %}{{ item.due_date|date:"D j M" }}{% else %}{{ item.due_date|date:"j M Y" }}{% endif %}
+          </time>
+        {% endif %}
+        {% if item.description %}
+          <p class="desc">{{ item.description|linebreaksbr }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
   <button type="button" class="x" aria-label="Delete “{{ item.name }}”"
           hx-post="{% url 'delete_item' item.list_id item.id %}"
           hx-target="#items" hx-swap="outerHTML">×</button>

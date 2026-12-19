@@ -1,5 +1,6 @@
 <div class="listrow" id="list-{{ todo_list.id }}">
   <a class="listrow-link" href="{% url 'list_detail' todo_list.id %}">{{ todo_list.name }}</a>
+  {% if todo_list.overdue_count %}<span class="badge badge-overdue">{{ todo_list.overdue_count }} overdue</span>{% endif %}
   <span class="badge">{{ todo_list.open_count }} open</span>
   {% include "core/partials/list_menu.html" with ctx="row" %}
 </div>

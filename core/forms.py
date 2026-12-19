@@ -151,55 +151,6 @@ class LoginForm(forms.Form):
         return self.cleaned_data["username"].strip().lower()
 
 
-
-# Forgot password form
-
-class ForgotPasswordForm(forms.Form):
-    username = forms.CharField(
-        widget=forms.TextInput(attrs={
-            "placeholder": "your_username",
-            "autocomplete": "username",
-        }),
-    )
-
-    def clean_username(self):
-        return self.cleaned_data["username"].strip().lower()
-
-
-
-# Reset password form (new password)
-
-class ResetPasswordForm(forms.Form):
-    new_password1 = forms.CharField(
-        label="New password",
-        widget=forms.PasswordInput(attrs={
-            "placeholder": "Min. 12 characters",
-            "autocomplete": "new-password",
-        }),
-    )
-    new_password2 = forms.CharField(
-        label="Confirm new password",
-        widget=forms.PasswordInput(attrs={
-            "placeholder": "Repeat new password",
-            "autocomplete": "new-password",
-        }),
-    )
-
-    def clean_new_password1(self):
-        password = self.cleaned_data.get("new_password1")
-        if password:
-            password_validation.validate_password(password)
-        return password
-
-    def clean(self):
-        cleaned = super().clean()
-        p1 = cleaned.get("new_password1")
-        p2 = cleaned.get("new_password2")
-        if p1 and p2 and p1 != p2:
-            self.add_error("new_password2", "Passwords do not match.")
-        return cleaned
-
-
 # Core Functionality Forms
 
 class ListForm(forms.Form):
@@ -228,16 +179,17 @@ class ItemForm(forms.Form):
     )
     description = forms.CharField(
         required=False,
+        max_length=1000,
+        error_messages={"max_length": "Notes can be at most 1000 characters."},
         widget=forms.Textarea(attrs={
             "placeholder": "Item description (optional)",
             "rows": 3,
         }),
     )
-    due_date = forms.DateTimeField(
+    due_date = forms.DateField(
         required=False,
-        widget=forms.DateTimeInput(attrs={
-            "type": "datetime-local",
-        }),
+        error_messages={"invalid": "Enter a valid due date."},
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
     )
 
     def clean_name(self):

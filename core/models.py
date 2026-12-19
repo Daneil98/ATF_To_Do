@@ -78,13 +78,35 @@ class Item(models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     is_completed = models.BooleanField(default=False)
-    due_date = models.DateTimeField(null=True, blank=True)
+    due_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        # Open items first, done items sorted below them.
-        ordering = ["is_completed", "created_at"]
+        # Open items first, done items below them. Within each group the
+        # soonest due date comes first; items with no due date go last.
+        ordering = [
+            "is_completed",
+            models.F("due_date").asc(nulls_last=True),
+            "created_at",
+        ]
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_overdue(self):
+        """Open and past its due date. Done items are never overdue."""
+        return (
+            self.due_date is not None
+            and not self.is_completed
+            and self.due_date < timezone.localdate()
+        )
+
+    @property
+    def is_due_today(self):
+        return (
+            self.due_date is not None
+            and not self.is_completed
+            and self.due_date == timezone.localdate()
+        )

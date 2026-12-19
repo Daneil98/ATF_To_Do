@@ -1,6 +1,6 @@
 # To-Do
 
-A to-do list web app with user accounts, built with Django. Users sign up, create named lists, add items, and tick them off. Every list and item is stored on the server and belongs to one user, so it's the same on any browser or device, and no one else can see it.
+A to-do list web app with user accounts, built with Django and HTMX. Users sign up, create named lists, add items, and tick them off. Every list and item is stored on the server and belongs to one user, so it's the same on any browser or device, and no one else can see it.
 
 - **Live app:** TODO: add the public HTTPS URL
 - **Test account:** TODO: add a username and password with at least one list holding both done and open items
@@ -8,20 +8,33 @@ A to-do list web app with user accounts, built with Django. Users sign up, creat
 ## Features
 
 **Accounts**
-- Sign up with a username (an email address also works) and a password.
+- Sign up with a username and a password. An email address works as a username. Usernames aren't case-sensitive.
 - Log in and log out. The session survives page refreshes until you log out or it expires.
 - Signed-out visitors who try to open a list are sent to the login page.
-- Clear errors for wrong credentials, duplicate accounts and empty fields.
+- Clear errors for wrong credentials, duplicate accounts and empty fields. Empty fields are caught in the browser before anything is sent.
 
 **Lists**
-- Create, rename and delete lists. Deleting asks for confirmation.
-- The dashboard shows all of your lists and only yours.
+- Create a list from the **+ New list** button. The name is typed in place, with no separate page.
+- Rename a list in place from its **⋯** menu, on the dashboard or on the list's own page.
+- Delete a list from the same menu. A dialog names the list and how many items it holds, and **Cancel** is selected by default.
+- The dashboard shows all of your lists, and only yours, each with its number of open items.
 
 **Items**
-- Add, edit and delete items in a list.
-- Mark an item done or not done. Done items sort below open ones and look different.
-- Each list shows how many items are still open.
-- Items can have an optional description and due date.
+- Add an item by typing it and pressing Enter, optionally picking a due date first. The box clears, ready for the next one.
+- Tick the checkbox to mark an item done, and untick it to reopen it. It saves straight away.
+- Done items are struck through and sorted below open ones.
+- Click an item's text to edit it, add notes, or set, change or clear its due date. Enter in the text box saves, Esc cancels.
+- **×** deletes an item straight away.
+- Each list shows how many of its items are still open, for example "3 of 6 open".
+
+**Due dates and notes**
+- Open items are sorted by due date, soonest first. Items without a due date come after the dated ones.
+- An open item past its due date is marked **Overdue** in red with a red edge. One due today is marked **Due today**.
+- The dashboard shows how many overdue items each list has, for example "1 overdue".
+- Done items are never marked overdue.
+- Notes show in smaller text under the item, up to 1000 characters.
+
+Changes update the page in place with HTMX, without a full reload. Signing up, logging in, creating lists, adding items and deleting lists also work with JavaScript turned off. Editing in place and ticking items need JavaScript.
 
 ## Stack
 
@@ -29,11 +42,13 @@ A to-do list web app with user accounts, built with Django. Users sign up, creat
 | --- | --- |
 | Language | Python 3.12 |
 | Framework | Django 6.1 |
-| Front end | Django templates with [HTMX](https://htmx.org) for in-place updates |
-| Database | SQLite for local development |
+| Front end | Django templates, [HTMX](https://htmx.org) 2 for in-place updates, plain CSS and JavaScript |
+| Database | SQLite locally; PostgreSQL in production through `DATABASE_URL` |
 | Static files | WhiteNoise |
 | Production server | Gunicorn |
-| Hosting | DigitalOcean App Platform behind Cloudflare |
+| Hosting | Railway |
+
+HTMX is stored in the repository at `static/js/htmx.min.js`, so the app doesn't depend on a CDN.
 
 ## Running it locally
 
@@ -83,6 +98,8 @@ You need **Python 3.12 or newer** (Django 6.1 won't install on older versions) a
 
    Set `DEBUG=True` for local work. When `DEBUG` is off, which is the default, the app redirects every request to HTTPS, and `runserver` can't serve HTTPS.
 
+   Without `DATABASE_URL`, the app uses a local SQLite file, `db.sqlite3`. That's all you need for local work.
+
 5. **Create the database tables.**
 
    ```bash
@@ -109,38 +126,49 @@ You need **Python 3.12 or newer** (Django 6.1 won't install on older versions) a
 python manage.py test
 ```
 
+There are no automated tests yet; see [Known issues](#known-issues).
+
 ## Configuration
 
-Settings are read from environment variables or from `.env` using [python-decouple](https://github.com/HBNetwork/python-decouple). Never commit `.env`; it's already in `.gitignore`.
+Most settings are read from environment variables or from `.env` using [python-decouple](https://github.com/HBNetwork/python-decouple). Never commit `.env`; it's already in `.gitignore`.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `SECRET_KEY` | An insecure placeholder | Django's signing key. Always set it, and use a unique value in production. |
 | `DEBUG` | `False` | Turns on debug pages. Leave it off in production. |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names the app will serve. |
+| `DATABASE_URL` | Not set, so SQLite is used | A database URL such as `postgres://user:pass@host:5432/name`. Read only from real environment variables, not from `.env`. |
 | `CONN_HEALTH_CHECKS` | `True` | Checks a database connection is alive before reusing it. |
 | `AXES_IPWARE_PROXY_COUNT` | `1` | Number of proxies in front of the app, used to find the client's real IP for login rate limiting. Set it to `0` if the app isn't behind a proxy. |
 
 ## Security
 
 - **Passwords** are hashed with Argon2 and never stored in plain text. They must be at least 8 characters and can't be common or all numbers.
-- **Data isolation:** every list and item lookup is filtered by the logged-in user, so changing an ID in the URL can't reach another user's data.
+- **Data isolation:** every list and item lookup is filtered by the logged-in user. Changing an ID in a URL or request to one of another user's lists or items returns "not found".
+- **Login errors** use one generic message and never say whether the username or the password was wrong.
 - **Login rate limiting** ([django-axes](https://github.com/jazzband/django-axes)): 4 failed attempts for the same username from the same IP lock that pair out for 1 hour. Other users on the same network aren't affected.
 - **Sessions** expire after 24 hours of inactivity and are capped at 24 hours after login, even for active users. The session ID changes at login.
-- **Logout** only accepts POST requests, so another site can't log a user out with a link.
+- **CSRF protection** covers every form and every HTMX request.
+- **Changes only through POST:** logging out and creating, editing, ticking and deleting lists or items all need a POST request, so another site can't trigger them with a link.
 - **HTTPS:** in production the app redirects to HTTPS, sends HSTS headers, and sets secure cookies.
 - **Content Security Policy:** limits where scripts, styles and images can load from, and blocks the site from being framed.
-- **Admin two-factor login** with [django-otp](https://github.com/django-otp/django-otp), using authenticator-app codes and one-time backup codes.
 - **Secrets** live in environment variables, never in the repository.
 
 ## Deployment
 
-The app is set up to run behind a proxy that ends HTTPS, such as Cloudflare or DigitalOcean:
+The app is deployed on Railway. [railway.toml](railway.toml) sets up the build and start steps:
 
-- Run it with Gunicorn: `gunicorn To_Do.wsgi`
-- Run `python manage.py collectstatic` during the build. WhiteNoise serves the collected files.
-- Set `SECRET_KEY`, `DEBUG=False` and `ALLOWED_HOSTS` in the platform's environment settings.
-- Point the platform's health check at `/healthz`. It answers `ok` before any host or HTTPS checks run, so health probes that reach the container directly by IP over plain HTTP still pass.
+- **Build:** `python manage.py collectstatic --noinput`. WhiteNoise serves the collected files.
+- **Before each deploy:** `python manage.py migrate`.
+- **Start:** `gunicorn To_Do.wsgi --bind 0.0.0.0:$PORT`.
+- **Health check:** `/healthz`. It answers `ok` before any host or HTTPS checks run, so probes that reach the container directly over plain HTTP still pass.
+
+In the Railway service's variables, set:
+
+- `SECRET_KEY`
+- `DEBUG=False`
+- `ALLOWED_HOSTS`: the app's public domain
+- `DATABASE_URL`: from a Railway PostgreSQL database. Without it, the app falls back to SQLite, and Railway's disk is wiped on every redeploy.
 
 ## Project layout
 
@@ -148,21 +176,37 @@ The app is set up to run behind a proxy that ends HTTPS, such as Cloudflare or D
 To_Do/
 ├── manage.py
 ├── requirements.txt
-├── To_Do/                  # project settings
+├── railway.toml                # Railway build, deploy and health-check settings
+├── static/js/htmx.min.js       # HTMX, stored locally
+├── To_Do/                      # project settings
 │   ├── settings.py
 │   ├── urls.py
-│   ├── middleware.py       # health check, session cap, Content Security Policy
-│   └── error_handlers.py   # friendly 400/403/404/500 and CSRF pages
-├── core/                   # the app: users, lists, items
-│   ├── models.py           # User, List, Item
-│   ├── forms.py
-│   ├── views.py
-│   └── urls.py
-└── static/js/htmx.min.js
+│   ├── middleware.py           # health check, session cap, Content Security Policy
+│   └── error_handlers.py       # friendly 400/403/404/500 and CSRF pages
+└── core/                       # the app: users, lists, items
+    ├── models.py               # User, List, Item
+    ├── forms.py
+    ├── views.py                # full pages, plus HTMX fragments for in-place updates
+    ├── urls.py
+    ├── admin.py
+    ├── static/
+    │   ├── css/app.css
+    │   └── js/app.js           # form checks, menus, delete dialog, HTMX event handling
+    └── templates/
+        ├── base.html
+        ├── auth/               # login, sign-up, lockout pages
+        ├── errors/             # redirect page used by the error handlers
+        └── core/
+            ├── dashboard.html      # My lists
+            ├── list_detail.html    # one list and its items
+            ├── confirm_delete.html # delete confirmation without JavaScript
+            └── partials/           # pieces that HTMX swaps into the page
 ```
 
 ## Known issues
 
-- **SQLite only:** the app always uses SQLite. `settings.py` reads `DATABASE_URL` but doesn't use it yet, so a hosted database can't be configured. On platforms with temporary disks, data is lost when the app redeploys.
-- **Email prints to the console:** no real email service is set up, so emails such as password-reset links are printed to the server log instead of being sent.
+- **No automated tests yet.** `core/tests.py` is empty, so `python manage.py test` runs nothing.
+- **Admin two-factor login isn't enforced.** django-otp is installed, but the admin site doesn't require a one-time code yet.
+- **"Today" is based on UTC.** The server's time zone is UTC, so for users elsewhere an item can switch to "Due today" or "Overdue" a few hours before or after their local midnight.
+- **`DATABASE_URL` in `.env` is ignored.** It's only read from real environment variables, which is how Railway supplies it.
 - **Gunicorn doesn't run on Windows.** Use `python manage.py runserver` for local work on Windows.

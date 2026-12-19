@@ -15,7 +15,7 @@ class UserAdmin(admin.ModelAdmin):
 class ItemInline(admin.TabularInline):
     model = Item
     extra = 0
-    fields = ("name", "is_completed")
+    fields = ("name", "description", "due_date", "is_completed")
 
 
 @admin.register(List)

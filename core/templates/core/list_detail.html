@@ -17,6 +17,9 @@
   <label class="sr-only" for="add-item-input">New item</label>
   <input id="add-item-input" class="input" type="text" name="name" maxlength="255"
          required placeholder="Add an item…" autocomplete="off">
+  <label class="sr-only" for="add-item-due">Due date (optional)</label>
+  <input id="add-item-due" class="input input-date" type="date" name="due_date"
+         title="Due date (optional)">
   <button type="submit" class="btn btn-sm">Add</button>
 </form>
 {% include "core/partials/field_error.html" with error_id="add-error" %}

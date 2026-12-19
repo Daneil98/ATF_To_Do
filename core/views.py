@@ -26,8 +26,12 @@ LOCKED_MESSAGE = "Too many failed attempts. Your account is locked for 1 hour."
 # HELPERS
 def _user_lists(user):
     """List queries should go through this as it scopes to the owner and adds counts."""
-    return List.objects.filter(owner=user).annotate(open_count=Count("items", filter=Q(items__is_completed=False)),
-    item_count=Count("items"),
+    return List.objects.filter(owner=user).annotate(
+        open_count=Count("items", filter=Q(items__is_completed=False)),
+        item_count=Count("items"),
+        overdue_count=Count("items", filter=Q(
+            items__is_completed=False, items__due_date__lt=timezone.localdate(),
+        )),
     )
     
 
@@ -41,7 +45,7 @@ def _get_item(request, list_id, item_id):
     return get_object_or_404(Item, id=item_id, list_id=list_id, list__owner=request.user)
 
 
-def _ctx(request):
+def _context(request):
     """Determines where a list action is from: a dashboard row or a list detail page. Used to decide what to return after an action."""
     return "detail" if request.GET.get("ctx", request.POST.get("ctx")) == "detail" else "row"
 
@@ -203,7 +207,7 @@ def list_detail_view(request, list_id):
 def list_row_view(request, list_id):
     todo_list = _get_list(request, list_id)
 
-    return render(request, _list_template(_ctx(request)), {
+    return render(request, _list_template(_context(request)), {
         "todo_list": todo_list,
     })
     
@@ -213,7 +217,7 @@ def list_row_view(request, list_id):
 @require_http_methods(["GET", "POST"])
 def list_rename_view(request, list_id):
     todo_list = _get_list(request, list_id)
-    ctx = _ctx(request)
+    ctx = _context(request)
 
     if request.method == "POST":
         form = ListForm(request.POST)
@@ -242,7 +246,7 @@ def list_rename_view(request, list_id):
 @require_http_methods(["GET", "POST"])
 def delete_list_view(request, list_id):
     todo_list = _get_list(request, list_id)
-    ctx = _ctx(request)
+    ctx = _context(request)
     
     # GET shows the confirmation; only POST deletes.
     if request.method == "GET":
@@ -276,8 +280,12 @@ def create_item_view(request, list_id):
     form = ItemForm(request.POST)
 
     if form.is_valid():
-        name = form.cleaned_data["name"]
-        Item.objects.create(list=todo_list, name=name)
+        Item.objects.create(
+            list=todo_list,
+            name=form.cleaned_data["name"],
+            description=form.cleaned_data["description"],
+            due_date=form.cleaned_data["due_date"],
+        )
 
         if request.htmx:
             # "itemAdded" tells app.js to clear and refocus the add input.
@@ -285,14 +293,15 @@ def create_item_view(request, list_id):
 
         return redirect("list_detail", list_id=list_id)
 
-    # Invalid (empty) item text
+    # Invalid input: show the first error (empty text, bad date, ...)
+    first_error = next(iter(form.errors.values()))
     if request.htmx:
         response = render(request, "core/partials/field_error.html", {
-            "error_id": "add-error", "errors": form.errors.get("name"),
+            "error_id": "add-error", "errors": first_error,
         })
         return retarget(reswap(response, "outerHTML"), "#add-error")
 
-    messages.error(request, "Item text cannot be empty.")
+    messages.error(request, first_error[0])
     return redirect("list_detail", list_id=list_id)
         
 
@@ -342,15 +351,25 @@ def edit_item_view(request, list_id, item_id):
         form = ItemForm(request.POST)
         
         if form.is_valid():
+            old_due_date = item.due_date
             item.name = form.cleaned_data["name"]
-            item.save(update_fields=["name", "updated_at"])
-            
+            item.description = form.cleaned_data["description"]
+            item.due_date = form.cleaned_data["due_date"]
+            item.save(update_fields=["name", "description", "due_date", "updated_at"])
+
             if request.htmx:
+                if item.due_date != old_due_date:
+                    # Due date decides sort order: re-render the whole list.
+                    return retarget(reswap(_render_items(request, list_id), "outerHTML"), "#items")
                 return render(request, "core/partials/item_row.html", {"item": item})
-            
+
             return redirect("list_detail", list_id=list_id)
     else:
-        form = ItemForm(initial={"name": item.name})
+        form = ItemForm(initial={
+            "name": item.name,
+            "description": item.description,
+            "due_date": item.due_date,
+        })
         
     return render(request, "core/partials/item_edit_form.html", {"item": item, "form": form})
 

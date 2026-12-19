@@ -483,6 +483,14 @@ input {
 
 .addrow .input {
     flex: 1;
+    min-width: 0;
+}
+
+.addrow .input-date,
+.input-date {
+    flex: none;
+    width: auto;
+    color: var(--muted);
 }
 
 .items {
@@ -500,10 +508,64 @@ input {
 
 .item {
     display: flex;
-    align-items: center;
+    align-items: flex-start; /* rows can be multi-line (notes) */
     gap: 10px;
     padding: 8px 12px;
     border-bottom: 1px solid #f4f4f5;
+}
+
+/* Overdue open items get a red edge */
+.item.overdue {
+    box-shadow: inset 3px 0 0 var(--danger);
+    background: #fffbfb;
+}
+
+.item-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    padding-bottom: 4px;
+}
+
+.due {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.due-today {
+    color: #b45309;
+    font-weight: 600;
+}
+
+.due-overdue {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.desc {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.item.done .due,
+.item.done .desc {
+    color: var(--soft);
+}
+
+.badge-overdue {
+    color: var(--danger);
+    border-color: #fecaca;
+    background: var(--danger-bg);
 }
 
 .item:last-child {
@@ -514,14 +576,14 @@ input {
     width: 18px;
     height: 18px;
     flex: none;
-    margin: 0;
+    margin: 7px 0 0; /* line up with the first line of text */
     accent-color: var(--primary);
     cursor: pointer;
 }
 
 .txt {
-    flex: 1;
-    min-width: 0;
+    display: block;
+    width: 100%;
     padding: 4px 0;
     border: 0;
     background: none;
@@ -562,8 +624,40 @@ input {
 
 .item-edit {
     flex: 1;
+    min-width: 0;
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.item-edit textarea {
+    resize: vertical;
+    min-height: 56px;
+}
+
+.mini-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.item-edit-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.due-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.item-edit-actions {
+    display: flex;
     gap: 6px;
 }
 
@@ -620,5 +714,15 @@ input {
     }
     .user-name {
         display: none;
+    }
+    /* Add row: text on its own line, then date + Add */
+    .addrow {
+        flex-wrap: wrap;
+    }
+    #add-item-input {
+        flex-basis: 100%;
+    }
+    .addrow .input-date {
+        flex: 1;
     }
 }

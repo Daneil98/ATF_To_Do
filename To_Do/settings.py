@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-
+import os
 from pathlib import Path
 from decouple import config
 
@@ -95,13 +95,18 @@ WSGI_APPLICATION = 'To_Do.wsgi.application'
 
 _db_url = config('DATABASE_URL', default='').strip()
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
+if DATABASE_URL:
+    import dj_database_url
+    DATABASES = {"default": dj_database_url.config(default=DATABASE_URL, conn_max_age=600)}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.path.join(BASE_DIR, "db.sqlite3"),
+        }
+    }
 
 # Ping persisted connections before reuse so a DB restart/failover reconnects
 # instead of 500ing. Only relevant on the Postgres path (CONN_MAX_AGE > 0).
@@ -166,16 +171,6 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
-
-
 # HTTPS hardening (production only)
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -201,7 +196,5 @@ AXES_LOCKOUT_TEMPLATE = 'auth/locked.html'
 # ipware resolves the client from X-Forwarded-For. Chain is
 # client -> Cloudflare -> DO -> app, so PROXY_COUNT=1 skips Cloudflare. A forged
 # XFF only lengthens the chain, which yields None instead of an attacker IP.
-# Only sound while the app is reached through Cloudflare/DO: close DO's default
-# ingress hostname. Set 0 if XFF must not be trusted at all.
 AXES_IPWARE_PROXY_COUNT = config('AXES_IPWARE_PROXY_COUNT', default=1, cast=int)
 AXES_IPWARE_META_PRECEDENCE_ORDER = ['HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR']
