@@ -2,6 +2,5 @@
 buildCommand = "python manage.py collectstatic --noinput"
 
 [deploy]
-preDeployCommand = ["python manage.py migrate"]
-startCommand = "gunicorn To_Do.wsgi --bind 0.0.0.0:$PORT"
+startCommand = "python manage.py migrate --noinput && gunicorn To_Do.wsgi --bind 0.0.0.0:$PORT --access-logfile - --error-logfile -"
 healthcheckPath = "/healthz"

@@ -183,6 +183,34 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
 
+# Logging: write everything to stdout so it shows in Railway's logs.
+# Without this, Django drops tracebacks when DEBUG=False: it tries to email them
+# to ADMINS instead, and no email is configured.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {'format': '{levelname} {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'stream': 'ext://sys.stdout',
+            'formatter': 'simple',
+        },
+    },
+    'root': {'handlers': ['console'], 'level': 'INFO'},
+    'loggers': {
+        # Replaces Django's default, which only logs to the console when DEBUG=True.
+        'django': {
+            'handlers': ['console'],
+            'level': config('DJANGO_LOG_LEVEL', default='INFO'),
+            'propagate': False,
+        },
+    },
+}
+
+
 # Login rate limiting (django-axes)
 AXES_FAILURE_LIMIT = 4
 AXES_COOLOFF_TIME = 1  # hours before a lockout expires
