@@ -1,0 +1,8 @@
+<ul id="items" class="items" aria-label="Items">
+  {% for item in items %}
+    {% ifchanged item.is_completed %}{% if not forloop.first %}<li class="divider" role="separator"></li>{% endif %}{% endifchanged %}
+    {% include "core/partials/item_row.html" %}
+  {% empty %}
+    <li class="empty">No items yet. Add your first one above.</li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,16 @@
+<h2 id="delete-title">Delete “{{ todo_list.name }}”?</h2>
+<p>This removes the list and its {{ todo_list.item_count }} item{{ todo_list.item_count|pluralize }}. This can’t be undone.</p>
+
+<form class="actions" method="post" action="{% url 'delete_list' todo_list.id %}"
+      hx-post="{% url 'delete_list' todo_list.id %}"
+      {% if ctx == 'row' %}hx-target="#lists" hx-swap="outerHTML"{% else %}hx-swap="none"{% endif %}>
+  {% csrf_token %}
+  <input type="hidden" name="ctx" value="{{ ctx }}">
+  {% if in_page %}
+    <a class="btn btn-sm btn-ghost"
+       href="{% if ctx == 'detail' %}{% url 'list_detail' todo_list.id %}{% else %}{% url 'dashboard' %}{% endif %}">Cancel</a>
+  {% else %}
+    <button type="button" class="btn btn-sm btn-ghost" data-close-dialog autofocus>Cancel</button>
+  {% endif %}
+  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+</form>

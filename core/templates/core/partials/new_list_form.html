@@ -1,0 +1,14 @@
+<form id="new-list-form" class="listrow listrow-edit" method="post" action="{% url 'create_list' %}"
+      hx-post="{% url 'create_list' %}" hx-target="#lists" hx-swap="outerHTML"
+      {% if not show %}hidden{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% csrf_token %}
+  <div class="grow">
+    <label class="sr-only" for="new-list-name">List name</label>
+    <input id="new-list-name" class="input" type="text" name="name" maxlength="255"
+           required placeholder="List name" value="{{ form.name.value|default:'' }}"
+           {% if form.name.errors %}aria-invalid="true" autofocus{% endif %}>
+    {% if form.name.errors %}<p class="field-error">{{ form.name.errors|first }}</p>{% endif %}
+  </div>
+  <button type="submit" class="btn btn-sm">Save</button>
+  <button type="button" class="btn btn-sm btn-ghost" data-close-new-list>Cancel</button>
+</form>

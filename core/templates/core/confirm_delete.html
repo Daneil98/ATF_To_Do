@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Delete list{% endblock %}
+{% block page_class %}page-auth{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  {% include "core/partials/delete_list_body.html" with in_page=True %}
+</div>
+{% endblock %}

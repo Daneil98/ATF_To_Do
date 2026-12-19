@@ -1,0 +1,10 @@
+<div id="lists" class="lists">
+  {% for todo_list in lists %}
+    {% include "core/partials/list_row.html" %}
+  {% empty %}
+    <div class="empty">
+      <p>No lists yet.<br>Create your first one to get started.</p>
+      <button type="button" class="btn btn-sm" data-open-new-list>+ New list</button>
+    </div>
+  {% endfor %}
+</div>

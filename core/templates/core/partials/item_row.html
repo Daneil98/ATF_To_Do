@@ -1,0 +1,12 @@
+<li class="item{% if item.is_completed %} done{% endif %}" id="item-{{ item.id }}">
+  <input type="checkbox" class="check" {% if item.is_completed %}checked{% endif %}
+         aria-label="Mark “{{ item.name }}” as {% if item.is_completed %}not done{% else %}done{% endif %}"
+         hx-post="{% url 'toggle_item' item.list_id item.id %}" hx-trigger="change"
+         hx-target="#items" hx-swap="outerHTML">
+  <button type="button" class="txt" title="Click to edit"
+          hx-get="{% url 'edit_item' item.list_id item.id %}"
+          hx-target="closest li" hx-swap="outerHTML">{{ item.name }}</button>
+  <button type="button" class="x" aria-label="Delete “{{ item.name }}”"
+          hx-post="{% url 'delete_item' item.list_id item.id %}"
+          hx-target="#items" hx-swap="outerHTML">×</button>
+</li>

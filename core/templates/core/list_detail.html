@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ todo_list.name }}{% endblock %}
+{% block content %}
+<header class="topbar">
+  <a class="back-link" href="{% url 'dashboard' %}">← Lists</a>
+  {% include "core/partials/list_menu.html" with ctx="detail" %}
+</header>
+
+<div class="row-title">
+  {% include "core/partials/list_title.html" %}
+  {% include "core/partials/badge.html" %}
+</div>
+
+<form id="add-item-form" class="addrow" method="post" action="{% url 'create_item' todo_list.id %}"
+      hx-post="{% url 'create_item' todo_list.id %}" hx-target="#items" hx-swap="outerHTML">
+  {% csrf_token %}
+  <label class="sr-only" for="add-item-input">New item</label>
+  <input id="add-item-input" class="input" type="text" name="name" maxlength="255"
+         required placeholder="Add an item…" autocomplete="off">
+  <button type="submit" class="btn btn-sm">Add</button>
+</form>
+{% include "core/partials/field_error.html" with error_id="add-error" %}
+
+{% include "core/partials/items.html" %}
+{% endblock %}

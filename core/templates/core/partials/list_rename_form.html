@@ -1,0 +1,18 @@
+<form id="{% if ctx == 'detail' %}list-title{% else %}list-{{ todo_list.id }}{% endif %}"
+      class="{% if ctx == 'detail' %}title-edit{% else %}listrow listrow-edit{% endif %}"
+      hx-post="{% url 'rename_list' todo_list.id %}" hx-target="this" hx-swap="outerHTML">
+  <input type="hidden" name="ctx" value="{{ ctx }}">
+  <div class="grow">
+    <label class="sr-only" for="rename-{{ todo_list.id }}">List name</label>
+    <input id="rename-{{ todo_list.id }}" class="input" type="text" name="name" maxlength="255"
+           required autofocus value="{{ form.name.value|default:'' }}"
+           {% if form.name.errors %}aria-invalid="true"{% endif %}
+           hx-get="{% url 'list_row' todo_list.id %}?ctx={{ ctx }}"
+           hx-trigger="keyup[key=='Escape']" hx-target="closest form" hx-swap="outerHTML">
+    {% if form.name.errors %}<p class="field-error">{{ form.name.errors|first }}</p>{% endif %}
+  </div>
+  <button type="submit" class="btn btn-sm">Save</button>
+  <button type="button" class="btn btn-sm btn-ghost"
+          hx-get="{% url 'list_row' todo_list.id %}?ctx={{ ctx }}"
+          hx-target="closest form" hx-swap="outerHTML">Cancel</button>
+</form>

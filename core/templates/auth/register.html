@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block page_class %}page-auth{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h1>Create account</h1>
+
+  {% if duplicate %}
+    <div class="banner banner-error" role="alert">
+      An account with this username already exists.
+      <a class="link" href="{% url 'login' %}">Log in instead</a>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'register' %}" novalidate data-validate>
+    {% csrf_token %}
+    {% include "core/partials/field.html" with field=form.username label="Username" %}
+    {% include "core/partials/field.html" with field=form.password1 label="Password" %}
+    {% include "core/partials/field.html" with field=form.password2 label="Confirm password" %}
+    <button type="submit" class="btn btn-block">Create account</button>
+  </form>
+
+  <p class="muted">Already have an account? <a class="link" href="{% url 'login' %}">Log in</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Too many attempts{% endblock %}
+{% block page_class %}page-auth{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h1>Too many attempts</h1>
+  <div class="banner banner-error" role="alert">
+    Too many failed log-in attempts. Please wait an hour and try again.
+  </div>
+  <p class="muted"><a class="link" href="{% url 'login' %}">Back to log in</a></p>
+</div>
+{% endblock %}
