@@ -1,10 +1,15 @@
-<div id="lists" class="lists">
-  {% for todo_list in lists %}
-    {% include "core/partials/list_row.html" %}
-  {% empty %}
+<div id="lists">
+  {% if lists %}
+    <ul class="lists">
+      {% for todo_list in lists %}
+        {% include "core/partials/list_row.html" %}
+      {% endfor %}
+    </ul>
+  {% else %}
     <div class="empty">
-      <p>No lists yet.<br>Create your first one to get started.</p>
-      <button type="button" class="btn btn-sm" data-open-new-list>+ New list</button>
+      <span class="badge">{% include "core/partials/icon.html" with name="list" %}</span>
+      <h2>No lists yet.</h2>
+      <p>Name your first list above — one task at a time.</p>
     </div>
-  {% endfor %}
+  {% endif %}
 </div>

@@ -1,26 +1,18 @@
 {% extends "base.html" %}
 {% block title %}{{ todo_list.name }}{% endblock %}
 {% block content %}
-<header class="topbar">
-  <a class="back-link" href="{% url 'dashboard' %}">← Lists</a>
-  {% include "core/partials/list_menu.html" with ctx="detail" %}
-</header>
+<a class="backlink" href="{% url 'dashboard' %}">← All lists</a>
 
-<div class="row-title">
-  {% include "core/partials/list_title.html" %}
-  {% include "core/partials/badge.html" %}
-</div>
+{% include "core/partials/list_title.html" %}
 
-<form id="add-item-form" class="addrow" method="post" action="{% url 'create_item' todo_list.id %}"
+<form id="add-item-form" class="addbar" method="post" action="{% url 'create_item' todo_list.id %}"
       hx-post="{% url 'create_item' todo_list.id %}" hx-target="#items" hx-swap="outerHTML">
   {% csrf_token %}
-  <label class="sr-only" for="add-item-input">New item</label>
-  <input id="add-item-input" class="input" type="text" name="name" maxlength="255"
-         required placeholder="Add an item…" autocomplete="off">
-  <label class="sr-only" for="add-item-due">Due date (optional)</label>
-  <input id="add-item-due" class="input input-date" type="date" name="due_date"
-         title="Due date (optional)">
-  <button type="submit" class="btn btn-sm">Add</button>
+  <input id="add-item-input" type="text" name="name" maxlength="255" required autocomplete="off"
+         placeholder="Add an item…" aria-label="New item">
+  <input id="add-item-due" class="date" type="date" name="due_date"
+         aria-label="Due date (optional)" title="Due date (optional)">
+  <button class="btn" type="submit">Add item</button>
 </form>
 {% include "core/partials/field_error.html" with error_id="add-error" %}
 

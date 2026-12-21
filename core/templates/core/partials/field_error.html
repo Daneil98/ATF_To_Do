@@ -1,1 +1,1 @@
-<p id="{{ error_id }}" class="field-error" aria-live="polite"{% if not errors %} hidden{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}>{{ errors|first }}</p>
+<div id="{{ error_id }}" class="banner banner-error" role="alert"{% if not errors %} hidden{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}>{{ errors|first }}</div>

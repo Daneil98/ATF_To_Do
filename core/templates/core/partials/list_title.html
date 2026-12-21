@@ -1,1 +1,14 @@
-<h1 id="list-title" class="list-title">{{ todo_list.name }}</h1>
+{# Page header on the list detail page. Swapped as one unit when renaming (#list-head). #}
+<div class="pagehead" id="list-head">
+  <div>
+    <p class="eyebrow dark">List</p>
+    <h1>{{ todo_list.name }}</h1>
+  </div>
+  {% include "core/partials/badge.html" %}
+  <span class="spacer"></span>
+  <button type="button" class="btn ghost sm"
+          hx-get="{% url 'rename_list' todo_list.id %}?ctx=detail"
+          hx-target="#list-head" hx-swap="outerHTML">Rename</button>
+  <a class="btn ghost sm danger-text" href="{% url 'delete_list' todo_list.id %}?ctx=detail"
+     hx-get="{% url 'delete_list' todo_list.id %}?ctx=detail" hx-target="#modal">Delete</a>
+</div>

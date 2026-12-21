@@ -1,8 +1,16 @@
-<ul id="items" class="items" aria-label="Items">
-  {% for item in items %}
-    {% ifchanged item.is_completed %}{% if not forloop.first %}<li class="divider" role="separator"></li>{% endif %}{% endifchanged %}
-    {% include "core/partials/item_row.html" %}
-  {% empty %}
-    <li class="empty">No items yet. Add your first one above.</li>
-  {% endfor %}
-</ul>
+<div id="items">
+  {% if items %}
+    <ul class="items" aria-label="Items">
+      {% for item in items %}
+        {% ifchanged item.is_completed %}{% if not forloop.first %}<li class="sep" aria-hidden="true">Done</li>{% endif %}{% endifchanged %}
+        {% include "core/partials/item_row.html" %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty">
+      <span class="badge">{% include "core/partials/icon.html" with name="check" %}</span>
+      <h2>No items yet.</h2>
+      <p>Add your first one above and take it one step at a time.</p>
+    </div>
+  {% endif %}
+</div>

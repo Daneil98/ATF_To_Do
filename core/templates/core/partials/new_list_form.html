@@ -1,14 +1,15 @@
-<form id="new-list-form" class="listrow listrow-edit" method="post" action="{% url 'create_list' %}"
-      hx-post="{% url 'create_list' %}" hx-target="#lists" hx-swap="outerHTML"
-      {% if not show %}hidden{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}>
-  {% csrf_token %}
-  <div class="grow">
-    <label class="sr-only" for="new-list-name">List name</label>
-    <input id="new-list-name" class="input" type="text" name="name" maxlength="255"
-           required placeholder="List name" value="{{ form.name.value|default:'' }}"
+{# Wrapper is what HTMX swaps: on error (retargeted here) it shows the banner; on success it comes back empty via OOB #}
+<div id="new-list-form"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <form class="addbar" method="post" action="{% url 'create_list' %}"
+        hx-post="{% url 'create_list' %}" hx-target="#lists" hx-swap="outerHTML">
+    {% csrf_token %}
+    <input id="new-list-name" type="text" name="name" maxlength="255" required autocomplete="off"
+           placeholder="Name a new list…" aria-label="New list name"
+           value="{{ form.name.value|default:'' }}"
            {% if form.name.errors %}aria-invalid="true" autofocus{% endif %}>
-    {% if form.name.errors %}<p class="field-error">{{ form.name.errors|first }}</p>{% endif %}
-  </div>
-  <button type="submit" class="btn btn-sm">Save</button>
-  <button type="button" class="btn btn-sm btn-ghost" data-close-new-list>Cancel</button>
-</form>
+    <button class="btn" type="submit"><span class="plus">+</span>New list</button>
+  </form>
+  {% if form.name.errors %}
+    <div class="banner banner-error" role="alert">{{ form.name.errors|first }}</div>
+  {% endif %}
+</div>

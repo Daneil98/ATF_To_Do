@@ -16,9 +16,9 @@ USERNAME_HELP = "Use letters, numbers and @ . + - _ only (an email address works
 class RegistrationForm(forms.Form):
     username = forms.CharField(
         max_length=150,
-        error_messages={"required": "Enter a username."},
+        error_messages={"required": "Username is required."},
         widget=forms.TextInput(attrs={
-            "placeholder": "e.g. sam or sam@example.com",
+            "placeholder": "you@example.com",
             "autocomplete": "username",
             "autocapitalize": "none",
         }),
@@ -27,16 +27,18 @@ class RegistrationForm(forms.Form):
     password1 = forms.CharField(
         label="Password",
         strip=False,
-        error_messages={"required": "Enter a password."},
+        error_messages={"required": "Password is required."},
         widget=forms.PasswordInput(attrs={
+            "placeholder": "Create a password (8+ characters)",
             "autocomplete": "new-password",
         }),
     )
     password2 = forms.CharField(
         label="Confirm password",
         strip=False,
-        error_messages={"required": "Confirm your password."},
+        error_messages={"required": "Please confirm your password."},
         widget=forms.PasswordInput(attrs={
+            "placeholder": "Repeat your password",
             "autocomplete": "new-password",
         }),
     )
@@ -132,17 +134,18 @@ class LoginForm(forms.Form):
     # Field is named "username" so django-axes can key lockouts on it.
     username = forms.CharField(
         max_length=150,
-        error_messages={"required": "Enter your username."},
+        error_messages={"required": "Username is required."},
         widget=forms.TextInput(attrs={
+            "placeholder": "you@example.com",
             "autocomplete": "username",
             "autocapitalize": "none",
         }),
     )
     password = forms.CharField(
         strip=False,
-        error_messages={"required": "Enter your password."},
+        error_messages={"required": "Password is required."},
         widget=forms.PasswordInput(attrs={
-            "placeholder": "Enter password",
+            "placeholder": "Enter your password",
             "autocomplete": "current-password",
         }),
     )

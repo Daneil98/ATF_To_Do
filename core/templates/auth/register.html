@@ -1,25 +1,27 @@
-{% extends "base.html" %}
-{% block title %}Sign up{% endblock %}
-{% block page_class %}page-auth{% endblock %}
+{% extends "auth/base_auth.html" %}
+{% block title %}Create account{% endblock %}
+
+{% block auth_top %}
+  <span>Already have an account?</span>
+  <a class="btn ghost" href="{% url 'login' %}">Sign in</a>
+{% endblock %}
+
 {% block content %}
-<div class="card auth-card">
-  <h1>Create account</h1>
+<div class="auth-badge">{% include "core/partials/icon.html" with name="check" %}</div>
+<h1>Create your account.</h1>
+<p class="sub">Start turning big plans into small steps.</p>
 
-  {% if duplicate %}
-    <div class="banner banner-error" role="alert">
-      An account with this username already exists.
-      <a class="link" href="{% url 'login' %}">Log in instead</a>
-    </div>
-  {% endif %}
+{% if duplicate %}
+  <div class="banner banner-error" role="alert">
+    An account with this username already exists. <a href="{% url 'login' %}">Log in instead</a>
+  </div>
+{% endif %}
 
-  <form method="post" action="{% url 'register' %}" novalidate data-validate>
-    {% csrf_token %}
-    {% include "core/partials/field.html" with field=form.username label="Username" %}
-    {% include "core/partials/field.html" with field=form.password1 label="Password" %}
-    {% include "core/partials/field.html" with field=form.password2 label="Confirm password" %}
-    <button type="submit" class="btn btn-block">Create account</button>
-  </form>
-
-  <p class="muted">Already have an account? <a class="link" href="{% url 'login' %}">Log in</a></p>
-</div>
+<form method="post" action="{% url 'register' %}" novalidate data-validate>
+  {% csrf_token %}
+  {% include "core/partials/field.html" with field=form.username label="Email or username" icon="mail" %}
+  {% include "core/partials/field.html" with field=form.password1 label="Password" icon="lock" toggle=True %}
+  {% include "core/partials/field.html" with field=form.password2 label="Confirm password" icon="lock" toggle=True %}
+  <button class="btn wide" type="submit"><span>Create account</span>{% include "core/partials/icon.html" with name="arrow" %}</button>
+</form>
 {% endblock %}

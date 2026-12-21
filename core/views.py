@@ -134,7 +134,7 @@ def login_view(request):
 
                     return redirect("dashboard")
                 # Generic error message to avoid leaking information about which field is wrong.
-                error = "Invalid username or password."
+                error = "Wrong username or password."
     else:
         form = LoginForm()
 
@@ -183,7 +183,7 @@ def create_list_view(request):
         return redirect("dashboard")
     
     if request.htmx:
-        response = render(request, "core/partials/new_list_form.html", {"form": form, "show": True})
+        response = render(request, "core/partials/new_list_form.html", {"form": form})
         return retarget(reswap(response, "outerHTML"), "#new-list-form")
 
     messages.error(request, "List name cannot be empty.")

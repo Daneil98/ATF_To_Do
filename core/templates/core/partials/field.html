@@ -1,5 +1,13 @@
+{# Auth form field: label, icon, input, optional show/hide password button, inline error #}
 <div class="field">
   <label for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
-  {{ field }}
+  <div class="control{% if field.errors %} invalid{% endif %}">
+    {% include "core/partials/icon.html" with name=icon %}
+    {{ field }}
+    {% if toggle %}
+      <button class="eye" type="button" data-toggle-password="{{ field.id_for_label }}"
+              aria-label="Show password" aria-pressed="false">{% include "core/partials/icon.html" with name="eye" %}</button>
+    {% endif %}
+  </div>
   <p class="field-error" data-error-for="{{ field.html_name }}" aria-live="polite"{% if not field.errors %} hidden{% endif %}>{{ field.errors|join:" " }}</p>
 </div>

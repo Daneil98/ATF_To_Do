@@ -1,17 +1,15 @@
-<li class="item item-editing" id="item-{{ item.id }}">
-  <input type="checkbox" class="check" disabled tabindex="-1" aria-hidden="true" {% if item.is_completed %}checked{% endif %}>
+<li class="item edit" id="item-{{ item.id }}">
+  <span class="box{% if item.is_completed %} done{% endif %}" aria-hidden="true"></span>
 
   <form class="item-edit" hx-post="{% url 'edit_item' item.list_id item.id %}"
         hx-target="closest li" hx-swap="outerHTML">
-    <label class="sr-only" for="edit-{{ item.id }}">Item text</label>
-    <input id="edit-{{ item.id }}" class="input" type="text" name="name" maxlength="255"
-           required autofocus value="{{ form.name.value|default:'' }}"
+    <input id="edit-{{ item.id }}" type="text" name="name" maxlength="255" required autofocus
+           aria-label="Item text" value="{{ form.name.value|default:'' }}"
            {% if form.name.errors %}aria-invalid="true"{% endif %}>
     {% if form.name.errors %}<p class="field-error">{{ form.name.errors|first }}</p>{% endif %}
 
     <label class="mini-label" for="desc-{{ item.id }}">Notes</label>
-    <textarea id="desc-{{ item.id }}" class="input" name="description" rows="2" maxlength="1000"
-              placeholder="Optional"
+    <textarea id="desc-{{ item.id }}" name="description" rows="2" maxlength="1000" placeholder="Optional"
               {% if form.description.errors %}aria-invalid="true"{% endif %}>{{ form.description.value|default:'' }}</textarea>
     {% if form.description.errors %}<p class="field-error">{{ form.description.errors|first }}</p>{% endif %}
 
@@ -19,14 +17,14 @@
       <div class="due-field">
         <label class="mini-label" for="due-{{ item.id }}">Due date</label>
         {# stringformat:"s" turns a date into YYYY-MM-DD, the format date inputs need #}
-        <input id="due-{{ item.id }}" class="input input-date" type="date" name="due_date"
+        <input id="due-{{ item.id }}" class="date" type="date" name="due_date"
                value="{% if form.due_date.value %}{{ form.due_date.value|stringformat:'s' }}{% endif %}"
                {% if form.due_date.errors %}aria-invalid="true"{% endif %}>
       </div>
       <div class="item-edit-actions">
-        <button type="submit" class="btn btn-sm">Save</button>
+        <button class="btn sm" type="submit">Save</button>
         {# Esc anywhere in the form cancels, same as clicking Cancel #}
-        <button type="button" class="btn btn-sm btn-ghost"
+        <button type="button" class="btn ghost sm"
                 hx-get="{% url 'item_row' item.list_id item.id %}"
                 hx-trigger="click, keyup[key=='Escape'] from:closest form"
                 hx-target="closest li" hx-swap="outerHTML">Cancel</button>

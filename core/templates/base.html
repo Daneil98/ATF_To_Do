@@ -3,22 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}To-Do{% endblock %} · To-Do</title>
+  <title>{% block title %}To-do{% endblock %} · Tandem</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
   <script src="{% static 'js/app.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-  <main class="page {% block page_class %}{% endblock %}">
-    {% if messages %}
-      <div class="messages" role="status">
-        {% for message in messages %}
-          <div class="banner banner-{{ message.tags }}">{{ message }}</div>
-        {% endfor %}
-      </div>
-    {% endif %}
-    {% block content %}{% endblock %}
-  </main>
+  {% block body %}
+    {% include "core/partials/topbar.html" %}
+    <main class="wrap {% block wrap_class %}{% endblock %}">
+      {% include "core/partials/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  {% endblock %}
   <div id="modal"></div>
 </body>
 </html>

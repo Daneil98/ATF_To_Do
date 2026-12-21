@@ -1,6 +1,17 @@
-<div class="listrow" id="list-{{ todo_list.id }}">
-  <a class="listrow-link" href="{% url 'list_detail' todo_list.id %}">{{ todo_list.name }}</a>
-  {% if todo_list.overdue_count %}<span class="badge badge-overdue">{{ todo_list.overdue_count }} overdue</span>{% endif %}
-  <span class="badge">{{ todo_list.open_count }} open</span>
-  {% include "core/partials/list_menu.html" with ctx="row" %}
-</div>
+<li class="listcard" id="list-{{ todo_list.id }}">
+  <div class="listcard-top">
+    <a class="title" href="{% url 'list_detail' todo_list.id %}">{{ todo_list.name }}</a>
+    <span class="pill">{{ todo_list.open_count }} open</span>
+  </div>
+  <p class="meta">
+    {{ todo_list.item_count }} item{{ todo_list.item_count|pluralize }}
+    {% if todo_list.overdue_count %}· <span class="overdue-text">{{ todo_list.overdue_count }} overdue</span>{% endif %}
+  </p>
+  <div class="listcard-actions">
+    <button type="button" class="mini"
+            hx-get="{% url 'rename_list' todo_list.id %}?ctx=row"
+            hx-target="#list-{{ todo_list.id }}" hx-swap="outerHTML">Rename</button>
+    <a class="mini danger" href="{% url 'delete_list' todo_list.id %}?ctx=row"
+       hx-get="{% url 'delete_list' todo_list.id %}?ctx=row" hx-target="#modal">Delete</a>
+  </div>
+</li>

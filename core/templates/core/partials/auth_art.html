@@ -1,0 +1,29 @@
+<aside class="auth-art">
+  <a class="art-brand" href="{% url 'index' %}">
+    <span class="logo">{% include "core/partials/icon.html" with name="logo" %}</span><span>Tandem</span>
+  </a>
+  <div class="art-copy">
+    <p class="eyebrow">Your personal to-do space</p>
+    <h2 class="art-title">Big plans.<br><span>Small steps.</span></h2>
+    <p class="art-text">A little space to sort your thoughts, make a plan, and get things done.</p>
+    <div class="art" aria-hidden="true">
+      <div class="art-orbit"></div>
+      <div class="art-back"></div>
+      <div class="art-card">
+        <div class="art-head">
+          <span class="art-mark">{% include "core/partials/icon.html" with name="list" %}</span><strong>Little wins</strong>
+        </div>
+        <div class="art-rule"></div>
+        <div class="art-row done"><span class="art-box">✓</span><s>Make a little plan</s></div>
+        <div class="art-row"><span class="art-box"></span>Check off one thing</div>
+        <div class="art-row"><span class="art-box"></span>Take a breather</div>
+      </div>
+      <div class="art-pill"><span class="tick">✓</span>1 done!</div>
+      <span class="spark s1">+</span>
+      <span class="spark s2">+</span>
+      <span class="dot d1"></span>
+      <span class="dot d2"></span>
+    </div>
+  </div>
+  <div class="art-foot">One task at a time.</div>
+</aside>

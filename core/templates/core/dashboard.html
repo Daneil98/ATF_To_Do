@@ -1,24 +1,10 @@
 {% extends "base.html" %}
-{% block title %}My lists{% endblock %}
+{% block title %}Your lists{% endblock %}
 {% block content %}
-<header class="topbar">
-  <h1 class="topbar-title">My lists</h1>
-  <details class="menu">
-    <summary class="user-chip" aria-label="Account menu">
-      <span class="user-name">{{ user.username }}</span>
-      <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
-    </summary>
-    <div class="menu-panel">
-      <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="menu-item">Log out</button>
-      </form>
-    </div>
-  </details>
-</header>
-
-<div class="toolbar">
-  <button type="button" class="btn btn-sm" data-open-new-list>+ New list</button>
+<div class="hero">
+  <p class="eyebrow dark">Your space</p>
+  <h1>Your lists</h1>
+  <p class="sub">Big plans, small steps. Pick a list and keep going.</p>
 </div>
 
 {% include "core/partials/new_list_form.html" %}

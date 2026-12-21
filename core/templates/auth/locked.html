@@ -1,12 +1,17 @@
-{% extends "base.html" %}
+{% extends "auth/base_auth.html" %}
 {% block title %}Too many attempts{% endblock %}
-{% block page_class %}page-auth{% endblock %}
+
+{% block auth_top %}
+  <span>New to Tandem?</span>
+  <a class="btn ghost" href="{% url 'register' %}">Create an account</a>
+{% endblock %}
+
 {% block content %}
-<div class="card auth-card">
-  <h1>Too many attempts</h1>
-  <div class="banner banner-error" role="alert">
-    Too many failed log-in attempts. Please wait an hour and try again.
-  </div>
-  <p class="muted"><a class="link" href="{% url 'login' %}">Back to log in</a></p>
+<div class="auth-badge">{% include "core/partials/icon.html" with name="lock" %}</div>
+<h1>Too many attempts.</h1>
+<p class="sub">For your security, we've paused sign-in for a little while.</p>
+<div class="banner banner-error" role="alert">
+  Too many failed sign-in attempts. Please wait an hour and try again.
 </div>
+<a class="btn wide" href="{% url 'login' %}"><span>Back to sign in</span>{% include "core/partials/icon.html" with name="arrow" %}</a>
 {% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{# Split-screen layout for sign-in, sign-up and lockout pages #}
+{% block body %}
+<div class="auth-shell">
+  {% include "core/partials/auth_art.html" %}
+  <section class="auth-main">
+    <div class="auth-top">
+      <a class="brand auth-brand" href="{% url 'index' %}">
+        <span class="logo">{% include "core/partials/icon.html" with name="logo" %}</span><span>Tandem</span>
+      </a>
+      {% block auth_top %}{% endblock %}
+    </div>
+    <div class="auth-box">
+      {% include "core/partials/messages.html" %}
+      {% block content %}{% endblock %}
+      <div class="auth-note">
+        {% include "core/partials/icon.html" with name="lock" %}<span>Your lists are private to your account.</span>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

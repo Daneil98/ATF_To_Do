@@ -1,4 +1,4 @@
-# To-Do
+# Tandem
 
 A to-do list web app with user accounts, built with Django and HTMX. Users sign up, create named lists, add items, and tick them off. Every list and item is stored on the server and belongs to one user, so it's the same on any browser or device, and no one else can see it.
 
@@ -12,16 +12,18 @@ A to-do list web app with user accounts, built with Django and HTMX. Users sign 
 - Log in and log out. The session survives page refreshes until you log out or it expires.
 - Signed-out visitors who try to open a list are sent to the login page.
 - Clear errors for wrong credentials, duplicate accounts and empty fields. Empty fields are caught in the browser before anything is sent.
+- The eye button in a password field shows or hides what you've typed.
 
 **Lists**
-- Create a list from the **+ New list** button. The name is typed in place, with no separate page.
-- Rename a list in place from its **⋯** menu, on the dashboard or on the list's own page.
-- Delete a list from the same menu. A dialog names the list and how many items it holds, and **Cancel** is selected by default.
-- The dashboard shows all of your lists, and only yours, each with its number of open items.
+- Create a list by typing its name in the **Name a new list…** box at the top of **Your lists**.
+- Each list is a card showing its open items, total items and any overdue items.
+- Rename a list in place with **Rename**, on its card or on the list's own page. Enter saves, Esc cancels.
+- **Delete** opens a dialog that names the list and how many items it holds. **Cancel** is selected by default.
+- The page shows all of your lists, and only yours, newest first.
 
 **Items**
 - Add an item by typing it and pressing Enter, optionally picking a due date first. The box clears, ready for the next one.
-- Tick the checkbox to mark an item done, and untick it to reopen it. It saves straight away.
+- Tick the box next to an item to mark it done, and untick it to reopen it. It saves straight away.
 - Done items are struck through and sorted below open ones.
 - Click an item's text to edit it, add notes, or set, change or clear its due date. Enter in the text box saves, Esc cancels.
 - **×** deletes an item straight away.
@@ -191,13 +193,13 @@ To_Do/
     ├── admin.py
     ├── static/
     │   ├── css/app.css
-    │   └── js/app.js           # form checks, menus, delete dialog, HTMX event handling
+    │   └── js/app.js           # form checks, password toggle, delete dialog, HTMX event handling
     └── templates/
-        ├── base.html
-        ├── auth/               # login, sign-up, lockout pages
+        ├── base.html           # app pages: top bar + content
+        ├── auth/               # split-screen layout (base_auth.html), sign-in, sign-up, lockout
         ├── errors/             # redirect page used by the error handlers
         └── core/
-            ├── dashboard.html      # My lists
+            ├── dashboard.html      # Your lists
             ├── list_detail.html    # one list and its items
             ├── confirm_delete.html # delete confirmation without JavaScript
             └── partials/           # pieces that HTMX swaps into the page
