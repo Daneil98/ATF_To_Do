@@ -59,8 +59,8 @@ You need **Python 3.12 or newer** (Django 6.1 won't install on older versions) a
 1. **Clone the repository and go into it.**
 
    ```bash
-   git clone <repository-url>
-   cd To_Do
+   git clone https://github.com/Daneil98/ATF_To_Do.git
+   cd ATF_To_Do
    ```
 
 2. **Create and activate a virtual environment.**
@@ -175,7 +175,7 @@ In the Railway service's variables, set:
 ## Project layout
 
 ```
-To_Do/
+ATF_To_Do/
 ├── manage.py
 ├── requirements.txt
 ├── railway.toml                # Railway build, deploy and health-check settings
